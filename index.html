@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Foldly, la manne à linge pliable et personnalisable. Prototype de présentation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232A1F8F%22/%3E%3Cpath d=%22M9 25 23 7M23 25 9 7%22 stroke=%22%23F6A889%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<title>Foldly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: split hero (copy | product in a glass case over an LED field), then features, a two-column configurator (live preview | controls), context band, footer. */
+:root {
+  --blush: #FCEFEC;
+  --blush-2: #F5D8D0;
+  --ink: #2A1F8F;
+  --ink-2: #4E4790;
+  --muted: #7A6F9E;
+  --coral: #E66A4E;
+  --peach: #F6A889;
+  --peri: #6F8EEA;
+  --card: rgba(255, 248, 246, 0.58);
+  --card-solid: #FFF7F4;
+  --rim: rgba(255, 255, 255, 0.85);
+  --line: rgba(42, 31, 143, 0.14);
+  --shadow: 0 30px 60px -30px rgba(42, 31, 143, 0.35);
+  --display: "Playfair Display", "Didot", "Bodoni 72", Georgia, serif;
+  --body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --script: "Pinyon Script", "Snell Roundhand", cursive;
+  --r: 28px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: linear-gradient(180deg, var(--blush) 0%, #FAE6E0 45%, var(--blush-2) 100%);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--blush); }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; }
+.label { font: 500 12px/1 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.glass {
+  background: var(--card);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--rim);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(42,31,143,.06), var(--shadow);
+}
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 14px 24px; font: 500 15px/1 var(--body); text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: transform .25s cubic-bezier(.3,1.4,.5,1), background .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn-primary { background: var(--ink); color: #FFF7F4; box-shadow: 0 12px 30px -12px rgba(42,31,143,.7); }
+.btn-primary:hover { background: #22187A; }
+.btn-ghost { background: rgba(255,255,255,.55); color: var(--ink); border-color: var(--rim); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.btn .arrow { transition: transform .25s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* nav */
+header.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; padding-block: 14px; }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: 999px; padding: 10px 10px 10px 24px; }
+.logo { font: 500 22px/1 var(--display); letter-spacing: 0.28em; color: var(--ink); text-decoration: none; }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a { color: var(--ink-2); text-decoration: none; font-size: 14px; }
+.nav-links a:hover { color: var(--coral); }
+.nav .btn { padding: 11px 18px; font-size: 14px; }
+
+/* hero */
+.hero { padding-block: 40px 72px; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+.hero-copy { display: grid; gap: 26px; min-width: 0; }
+.hero h1 { font-size: clamp(48px, 6.4vw, 92px); }
+.hero h1 em { font-style: italic; color: var(--coral); }
+.hero .lead { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 34em; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--ink-2); background: rgba(255,255,255,.5); border: 1px solid var(--rim); }
+.chip i { width: 7px; height: 7px; border-radius: 2px; background: var(--peach); display: inline-block; }
+.stage { position: relative; aspect-ratio: 1 / 1.02; max-width: 100%; }
+.stage canvas.led { position: absolute; inset: -8% -12% -8% -12%; width: 124%; height: 116%; pointer-events: none; }
+.case { position: absolute; inset: 6% 8% 4% 8%; border-radius: 40px; display: grid; place-items: center; overflow: hidden; }
+.case svg { width: 86%; height: auto; overflow: visible; }
+.case .state { position: absolute; top: 20px; left: 24px; }
+.fold-toggle { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; padding: 5px; border-radius: 999px; background: rgba(42,31,143,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.fold-toggle button { border: 0; background: transparent; color: rgba(255,255,255,.7); font: 500 13px/1 var(--body); padding: 10px 16px; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s; }
+.fold-toggle button[aria-pressed="true"] { background: #FFF7F4; color: var(--ink); }
+
+/* sections */
+section { padding-block: 72px; }
+.sec-head { display: grid; gap: 14px; margin-bottom: 40px; max-width: 46em; }
+.sec-head h2 { font-size: clamp(36px, 4.4vw, 60px); }
+.sec-head p { color: var(--ink-2); font-size: 17px; }
+.features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.feature { border-radius: var(--r); padding: 26px 24px 28px; display: grid; gap: 12px; align-content: start; }
+.feature svg { width: 44px; height: 44px; }
+.feature h3 { font-size: 24px; }
+.feature p { color: var(--ink-2); font-size: 15px; }
+
+/* configurator */
+.config { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
+.preview { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 96px); border-radius: 36px; padding: 28px; display: grid; gap: 18px; min-width: 0; }
+.preview-stage { border-radius: 26px; background: radial-gradient(120% 90% at 50% 20%, #FFFFFF 0%, #FBE8E3 55%, #F4D3CB 100%); aspect-ratio: 1 / 0.92; display: grid; place-items: center; position: relative; overflow: hidden; }
+.preview-stage svg { width: 74%; height: auto; overflow: visible; }
+.preview-stage .floor { position: absolute; left: 18%; right: 18%; bottom: 7%; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(42,31,143,.22), transparent); }
+.summary { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 34px; }
+.summary .chip b { font-weight: 600; color: var(--ink); }
+.preview .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.controls { display: grid; gap: 14px; min-width: 0; }
+.group { border-radius: var(--r); padding: 22px 22px 24px; display: grid; gap: 14px; }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.group-head h3 { font-size: 24px; }
+.group-head output { font-size: 14px; color: var(--ink-2); }
+.swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+.swatch { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 6px 14px -8px rgba(42,31,143,.6); transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.swatch:hover { transform: scale(1.08); }
+.swatch[aria-checked="true"]::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--ink); }
+.swatch.wood { border-radius: 14px; }
+.swatch.wood[aria-checked="true"]::after { border-radius: 18px; }
+.field { display: grid; gap: 8px; }
+.field label { font-size: 14px; color: var(--ink-2); }
+.text-in { width: 100%; font: 400 18px/1 var(--body); color: var(--ink); padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.7); }
+.text-in:focus { outline: 2px solid var(--peri); outline-offset: 1px; }
+.hint { font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(42,31,143,.07); gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 9px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); font: 500 14px/1 var(--body); }
+.seg button[aria-checked="true"] { background: #FFF; color: var(--ink); box-shadow: 0 4px 12px -6px rgba(42,31,143,.5); }
+.seg button.f-script { font-family: var(--script); font-size: 20px; }
+.seg button.f-caps { font-family: var(--display); letter-spacing: .12em; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.opt:first-of-type { border-top: 0; }
+.opt-text { display: grid; gap: 2px; min-width: 0; }
+.opt-text span { font-size: 13px; color: var(--muted); }
+.switch { position: relative; width: 52px; height: 32px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch .track { position: absolute; inset: 0; border-radius: 999px; background: rgba(42,31,143,.15); transition: background .25s; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #FFF; box-shadow: 0 3px 8px rgba(42,31,143,.3); transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+.switch input:checked ~ .track { background: var(--ink); }
+.switch input:checked ~ .knob { transform: translateX(20px); }
+.switch input:focus-visible ~ .track { outline: 2px solid var(--coral); outline-offset: 2px; }
+
+/* context */
+.context { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stat { border-radius: var(--r); padding: 28px 26px; display: grid; gap: 10px; }
+.stat .num { font: 400 clamp(44px, 5vw, 64px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.stat p { color: var(--ink-2); font-size: 15px; }
+.stat small { color: var(--muted); font-size: 12px; }
+.sign { font-family: var(--script); font-size: clamp(40px, 5vw, 64px); color: var(--ink); text-align: center; padding-block: 24px 8px; }
+
+footer { padding-block: 40px 56px; border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 13px; }
+
+/* modal */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: calc(env(safe-area-inset-top, 0px) + 20px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(16px, env(safe-area-inset-left, 0px)); background: rgba(42, 31, 143, 0.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.modal-card { width: min(980px, 100%); max-height: 100%; overflow: auto; border-radius: 36px; padding: 28px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; background: var(--card-solid); animation: pop .5s cubic-bezier(.25,1.35,.45,1); }
+.modal-card .preview-stage { aspect-ratio: 1 / 1; }
+.modal-info { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.modal-info h2 { font-size: clamp(34px, 4vw, 50px); }
+.spec { display: grid; gap: 0; }
+.spec div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.spec dt { color: var(--muted); }
+.spec dd { margin: 0; text-align: right; font-weight: 500; }
+.note { font-size: 13px; color: var(--muted); }
+@keyframes pop { from { transform: translateY(18px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 960px) {
+  .hero-grid, .config, .modal-card { grid-template-columns: 1fr; }
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .context { grid-template-columns: 1fr; }
+  .preview { position: static; }
+  .nav-links { display: none; }
+}
+@media (max-width: 560px) {
+  .features { grid-template-columns: 1fr; }
+  .hero { padding-block: 16px 48px; }
+  section { padding-block: 48px; }
+  .hero .lead { font-size: 17px; }
+  .nav-inner { padding-left: 18px; }
+  .logo { font-size: 18px; letter-spacing: .22em; }
+  .stage { aspect-ratio: 1 / 1.05; }
+  .case { inset: 4% 2% 4% 2%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .swatch, .switch .knob { transition: none; }
+  .modal-card { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <nav class="nav-inner glass" aria-label="Navigation principale">
+      <a class="logo" href="#top">FOLDLY</a>
+      <div class="nav-links">
+        <a href="#produit">Le produit</a>
+        <a href="#personnaliser">Personnaliser</a>
+        <a href="#pourquoi">Pourquoi pliable</a>
+      </div>
+      <a class="btn btn-primary" href="#personnaliser">Personnaliser</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="label">( Manne à linge pliable )</span>
+        <h1>Le panier à linge <em>pour tous</em></h1>
+        <p class="lead">Foldly est une manne à linge qui se plie à plat d’un geste. Ouverte, elle accueille tout votre linge. Pliée, elle se range dans un coin, derrière une porte ou sous le lit.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#personnaliser">Personnaliser la mienne <span class="arrow" aria-hidden="true">→</span></a>
+          <button class="btn btn-ghost" type="button" data-open-model>Voir mon modèle</button>
+        </div>
+        <div class="facts" aria-label="En bref">
+          <span class="chip"><i></i>Se plie à plat</span>
+          <span class="chip"><i style="background:var(--peri)"></i>Légère et solide</span>
+          <span class="chip"><i style="background:var(--coral)"></i>Grande capacité</span>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas class="led" id="led" aria-hidden="true"></canvas>
+        <div class="case glass">
+          <span class="label state" id="heroState">( Ouverte )</span>
+          <svg id="heroSvg" viewBox="0 0 400 440" role="img" aria-label="La manne Foldly, toile marine et cadre en pin"></svg>
+          <div class="fold-toggle" role="group" aria-label="Montrer la manne">
+            <button type="button" id="btnOpen" aria-pressed="true">Ouverte</button>
+            <button type="button" id="btnFold" aria-pressed="false">Pliée à plat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="produit">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label">( Le produit )</span>
+        <h2>Tout le linge du jour, puis plus rien.</h2>
+        <p>Une toile solide tendue sur un cadre en bois en X. Le cadre se referme comme des ciseaux et la manne devient une planche fine.</p>
+      </div>
+      <div class="features">
+        <article class="feature glass">
+          <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 34 36 10M36 34 8 10"/><path d="M8 34h28" stroke="var(--coral)"/></svg>
+          <h3>D’un geste</h3>
+          <p>Elle se plie à plat. Pas de vis, pas d’outil.</p>
+        </article>
+        <article class="feature glass">
+          <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M14 16h16l-2 20H16z"/><path d="M18 16a4 4 0 0 1 8 0" stroke="var(--coral)"/></svg>
+          <h3>Légère et solide</h3>
+          <p>Facile à porter, même pleine, d’une pièce à l’autre.</p>
+        </article>
+        <article class="feature glass">
+          <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="10" y="12" width="24" height="24" rx="4"/><path d="M10 20h24M10 28h24" stroke="var(--coral)"/></svg>
+          <h3>Grande capacité</h3>
+          <p>Tout votre linge y tient, des draps aux chaussettes.</p>
+        </article>
+        <article class="feature glass">
+          <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="11" y="8" width="22" height="28" rx="4"/><circle cx="22" cy="24" r="7" stroke="var(--coral)"/><path d="M15 13h4"/></svg>
+          <h3>Du salon à la machine</h3>
+          <p>On la remplit, on la porte, on la vide. Sans effort.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="personnaliser">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label">( Personnaliser )</span>
+        <h2>Personnalisable, <em style="font-style:italic;color:var(--coral)">à votre image</em></h2>
+        <p>Choisissez la toile, le bois et le texte brodé. L’aperçu change à chaque choix.</p>
+      </div>
+      <div class="config">
+        <div class="preview glass">
+          <div class="preview-stage">
+            <svg id="cfgSvg" viewBox="0 0 400 440" role="img" aria-label="Aperçu de votre manne"></svg>
+            <div class="floor" aria-hidden="true"></div>
+          </div>
+          <div class="summary" id="summary" aria-live="polite"></div>
+          <div class="row">
+            <div class="fold-toggle" style="position:static;transform:none" role="group" aria-label="Plier l’aperçu">
+              <button type="button" id="cfgOpen" aria-pressed="true">Ouverte</button>
+              <button type="button" id="cfgFold" aria-pressed="false">Pliée</button>
+            </div>
+            <button class="btn btn-primary" type="button" data-open-model>Voir mon modèle <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="group glass">
+            <div class="group-head"><h3>Toile</h3><output id="fabricName">Marine</output></div>
+            <div class="swatches" role="radiogroup" aria-label="Couleur de la toile" id="fabrics"></div>
+          </div>
+          <div class="group glass">
+            <div class="group-head"><h3>Cadre en bois</h3><output id="woodName">Pin naturel</output></div>
+            <div class="swatches" role="radiogroup" aria-label="Bois du cadre" id="woods"></div>
+          </div>
+          <div class="group glass">
+            <div class="group-head"><h3>Texte brodé</h3><output id="countOut">3 / 14</output></div>
+            <div class="field">
+              <label for="engrave">Prénom, initiales ou pièce de la maison</label>
+              <input class="text-in" id="engrave" type="text" maxlength="14" value="Léa" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Style du texte" id="fontSeg">
+              <button type="button" role="radio" aria-checked="true" data-font="script" class="f-script">Script</button>
+              <button type="button" role="radio" aria-checked="false" data-font="caps" class="f-caps">CAPITALES</button>
+              <button type="button" role="radio" aria-checked="false" data-font="modern">Moderne</button>
+            </div>
+            <p class="hint">Brodé sur l’étiquette en façade.</p>
+          </div>
+          <div class="group glass">
+            <div class="group-head"><h3>Options</h3></div>
+            <div>
+              <div class="opt">
+                <div class="opt-text"><strong>Poignées en cuir</strong><span>Deux anses sur les côtés</span></div>
+                <label class="switch"><input type="checkbox" id="optHandles" aria-label="Poignées en cuir"><span class="track"></span><span class="knob"></span></label>
+              </div>
+              <div class="opt">
+                <div class="opt-text"><strong>Doublure à fleurs</strong><span>Visible à l’ouverture</span></div>
+                <label class="switch"><input type="checkbox" id="optLining" aria-label="Doublure à fleurs"><span class="track"></span><span class="knob"></span></label>
+              </div>
+              <div class="opt">
+                <div class="opt-text"><strong>Surpiqûres contrastées</strong><span>Fil blanc le long de l’ourlet</span></div>
+                <label class="switch"><input type="checkbox" id="optStitch" checked aria-label="Surpiqûres contrastées"><span class="track"></span><span class="knob"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pourquoi">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label">( Pourquoi pliable )</span>
+        <h2>Des logements plus petits, des mannes qui prennent moins de place.</h2>
+      </div>
+      <div class="context">
+        <div class="stat glass">
+          <span class="num">36,5 %</span>
+          <p>des ménages belges sont composés d’une seule personne. 46,8 % à Bruxelles.</p>
+          <small>Statbel, ménages au 1/1/2026</small>
+        </div>
+        <div class="stat glass">
+          <span class="num">+8,2 %</span>
+          <p>de croissance par an pour les mannes pliables, contre +3,3 % pour l’ensemble des mannes en Europe.</p>
+          <small>Research and Markets, 2026–2030</small>
+        </div>
+        <div class="stat glass">
+          <span class="num">3</span>
+          <p>mannes pliables seulement sur le marché belge aujourd’hui. La place est à prendre.</p>
+          <small>Relevé de prix en ligne, nov. 2026</small>
+        </div>
+      </div>
+      <p class="sign">Le panier à linge pour tous</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>FOLDLY · Prototype réalisé pour une soutenance de marketing stratégique.</span>
+    <span>Site de présentation : pas de vente en ligne.</span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="preview-stage">
+      <svg id="modalSvg" viewBox="0 0 400 440" role="img" aria-label="Votre modèle"></svg>
+      <div class="floor" aria-hidden="true"></div>
+    </div>
+    <div class="modal-info">
+      <span class="label">( Votre modèle )</span>
+      <h2 id="modalTitle">Votre Foldly</h2>
+      <dl class="spec" id="spec"></dl>
+      <div class="fold-toggle" style="position:static;transform:none;justify-self:start" role="group" aria-label="Plier votre modèle">
+        <button type="button" id="mOpen" aria-pressed="true">Ouverte</button>
+        <button type="button" id="mFold" aria-pressed="false">Pliée à plat</button>
+      </div>
+      <div class="ctas" style="display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn btn-ghost" type="button" id="modalEdit">Modifier</button>
+        <button class="btn btn-primary" type="button" id="modalClose">Fermer</button>
+      </div>
+      <p class="note">Prototype de présentation : aucune commande ni paiement en ligne.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FABRICS = [
+    { id: 'marine', name: 'Marine', c: '#1F2A4A' },
+    { id: 'indigo', name: 'Indigo', c: '#2A1F8F' },
+    { id: 'pervenche', name: 'Pervenche', c: '#6F8EEA' },
+    { id: 'corail', name: 'Corail', c: '#E66A4E' },
+    { id: 'rose', name: 'Rose poudré', c: '#E7AFB0' },
+    { id: 'lin', name: 'Lin', c: '#D8C9B1' },
+  ];
+  const WOODS = [
+    { id: 'pin', name: 'Pin naturel', c: '#E9CF9F' },
+    { id: 'chene', name: 'Chêne miel', c: '#C8924C' },
+    { id: 'noyer', name: 'Noyer', c: '#7A5134' },
+    { id: 'blanchi', name: 'Bois blanchi', c: '#F2EADF' },
+  ];
+  const FONT_LABEL = { script: 'Script', caps: 'Capitales', modern: 'Moderne' };
+  const state = { fabric: FABRICS[0], wood: WOODS[0], text: 'Léa', font: 'script', handles: false, lining: false, stitch: true };
+
+  // ---------- colour helpers ----------
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const shade = (h, k) => toHex(hex(h).map(v => k < 0 ? v * (1 + k) : v + (255 - v) * k));
+  const lum = h => { const [r, g, b] = hex(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+
+  // ---------- basket drawing (SVG, geometry driven by fold f: 0 open → 1 flat) ----------
+  function basketSVG(p, f) {
+    const s = state, fab = s.fabric.c, wood = s.wood.c;
+    const cx = 200, w = 122 - 100 * f;
+    const top = 128 - 34 * f, bot = 368 + 22 * f;
+    const lip = 26 * (1 - f);
+    const legTop = top - 22, legBot = 428;
+    const thread = lum(fab) > 0.62 ? '#2A1F8F' : '#FFFFFF';
+    const textCol = lum(fab) > 0.62 ? '#2A1F8F' : '#FFF7F4';
+    const ff = s.font === 'script' ? "'Pinyon Script', cursive" : s.font === 'caps' ? "'Playfair Display', serif" : "'Inter', sans-serif";
+    const txt = (s.font === 'caps' ? s.text.toUpperCase() : s.text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fs = s.font === 'script' ? 30 : 17;
+    const tagW = Math.max(70, Math.min(150, 26 + s.text.length * (s.font === 'script' ? 11 : 12)));
+    const tagA = Math.max(0, 1 - f * 2.2);
+    const sx = Math.max(0.05, w / 122);
+    const leg = (x1, y1, x2, y2, id) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#${p}${id})" stroke-width="17" stroke-linecap="round"/>`;
+    const bag = `M${cx - w} ${top} L${cx + w} ${top} L${cx + w * 0.9} ${bot} Q${cx} ${bot + 26 * (1 - f)} ${cx - w * 0.9} ${bot} Z`;
+    const opening = `M${cx - w} ${top} L${cx + w} ${top} L${cx + w * 0.84} ${top - lip} L${cx - w * 0.84} ${top - lip} Z`;
+    const linFill = s.lining ? `url(#${p}flo)` : shade(fab, -0.35);
+    const handles = s.handles && f < 0.6 ? [-1, 1].map(d => `<path d="M${cx + d * w} ${top + 14} c ${d * 26} 4 ${d * 26} 40 0 44" fill="none" stroke="#8A5A3B" stroke-width="7" stroke-linecap="round" opacity="${1 - f * 1.6}"/>`).join('') : '';
+    const stitch = s.stitch ? `<path d="M${cx - w + 8} ${top + 30} L${cx + w - 8} ${top + 30}" stroke="${thread}" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <path d="M${cx - w * 0.96 + 4} ${top + 34} L${cx - w * 0.9 + 6} ${bot - 6}" stroke="${thread}" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <path d="M${cx + w * 0.96 - 4} ${top + 34} L${cx + w * 0.9 - 6} ${bot - 6}" stroke="${thread}" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="5 4"/>` : '';
+    return `
+<defs>
+  <linearGradient id="${p}wA" x1="0" x2="1"><stop offset="0" stop-color="${shade(wood, -0.18)}"/><stop offset=".5" stop-color="${shade(wood, 0.12)}"/><stop offset="1" stop-color="${shade(wood, -0.08)}"/></linearGradient>
+  <linearGradient id="${p}wB" x1="0" x2="1"><stop offset="0" stop-color="${shade(wood, -0.05)}"/><stop offset=".5" stop-color="${shade(wood, 0.22)}"/><stop offset="1" stop-color="${shade(wood, -0.12)}"/></linearGradient>
+  <linearGradient id="${p}fab" x1="0" x2="1"><stop offset="0" stop-color="${shade(fab, -0.28)}"/><stop offset=".35" stop-color="${shade(fab, 0.06)}"/><stop offset=".7" stop-color="${fab}"/><stop offset="1" stop-color="${shade(fab, -0.32)}"/></linearGradient>
+  <linearGradient id="${p}fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+  <pattern id="${p}flo" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#FFF3EE"/><g fill="#E66A4E" opacity=".85"><circle cx="6" cy="6" r="2"/><circle cx="9" cy="6" r="2"/><circle cx="7.5" cy="3.5" r="2"/><circle cx="7.5" cy="8.5" r="2"/></g><circle cx="7.5" cy="6" r="1.2" fill="#2A1F8F"/><circle cx="17" cy="16" r="1.6" fill="#6F8EEA"/></pattern>
+</defs>
+<ellipse cx="200" cy="432" rx="${150 - 70 * f}" ry="7" fill="#2A1F8F" opacity=".12"/>
+${leg(cx - w - 14, legBot, cx + w + 12, legTop, 'wA')}
+<path d="${opening}" fill="${linFill}"/>
+<path d="${bag}" fill="url(#${p}fab)"/>
+<path d="${bag}" fill="url(#${p}fold)"/>
+<rect x="${cx - w}" y="${top}" width="${2 * w}" height="22" fill="${shade(fab, -0.12)}"/>
+${stitch}
+<g opacity="${tagA}" transform="translate(${cx} ${top + 108}) scale(${sx} 1)">
+  <rect x="${-tagW / 2}" y="-22" width="${tagW}" height="44" rx="10" fill="${shade(fab, lum(fab) > 0.62 ? -0.1 : 0.12)}" stroke="${thread}" stroke-opacity=".55" stroke-dasharray="3 3"/>
+  <text x="0" y="${s.font === 'script' ? 9 : 6}" text-anchor="middle" font-family="${ff}" font-size="${fs}" letter-spacing="${s.font === 'caps' ? 3 : 0}" fill="${textCol}">${txt || ' '}</text>
+</g>
+${handles}
+${leg(cx + w + 14, legBot, cx - w - 12, legTop, 'wB')}
+<rect x="${cx - w - 18}" y="${top - 8}" width="30" height="24" rx="5" fill="url(#${p}wB)"/>
+<rect x="${cx + w - 12}" y="${top - 8}" width="30" height="24" rx="5" fill="url(#${p}wB)"/>
+<circle cx="${cx}" cy="${(legTop + legBot) / 2 + 2}" r="4.5" fill="${shade(wood, -0.4)}" opacity="${0.4 + 0.6 * f}"/>`;
+  }
+
+  // ---------- fold animation (spring) for each preview ----------
+  function makeView(svg, prefix, onState) {
+    const v = { f: 0, target: 0, vel: 0, raf: 0 };
+    const draw = () => { svg.innerHTML = basketSVG(prefix, v.f); };
+    const step = () => {
+      const k = 120, d = 16, dt = 1 / 60;
+      v.vel += (k * (v.target - v.f) - d * v.vel) * dt;
+      v.f += v.vel * dt;
+      if (Math.abs(v.target - v.f) < 0.001 && Math.abs(v.vel) < 0.001) { v.f = v.target; v.raf = 0; draw(); return; }
+      draw(); v.raf = requestAnimationFrame(step);
+    };
+    v.set = t => { v.target = t; if (onState) onState(t); if (reduce) { v.f = t; draw(); return; } if (!v.raf) v.raf = requestAnimationFrame(step); };
+    v.draw = draw;
+    draw();
+    return v;
+  }
+  function pairToggle(openBtn, foldBtn, view) {
+    const set = t => { openBtn.setAttribute('aria-pressed', t === 0); foldBtn.setAttribute('aria-pressed', t === 1); view.set(t); };
+    openBtn.addEventListener('click', () => set(0));
+    foldBtn.addEventListener('click', () => set(1));
+    return set;
+  }
+  const $ = id => document.getElementById(id);
+  const hero = makeView($('heroSvg'), 'h', t => { $('heroState').textContent = t ? '( Pliée à plat )' : '( Ouverte )'; });
+  const cfg = makeView($('cfgSvg'), 'c');
+  const mdl = makeView($('modalSvg'), 'm');
+  pairToggle($('btnOpen'), $('btnFold'), hero);
+  pairToggle($('cfgOpen'), $('cfgFold'), cfg);
+  const setModalFold = pairToggle($('mOpen'), $('mFold'), mdl);
+
+  // hero demo: fold once after load to show the gesture
+  if (!reduce) setTimeout(() => { $('btnFold').click(); setTimeout(() => $('btnOpen').click(), 1600); }, 1400);
+
+  // ---------- controls ----------
+  function swatchGroup(el, list, key, nameEl, cls) {
+    list.forEach((it, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch' + (cls ? ' ' + cls : ''); b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', it.name); b.setAttribute('aria-checked', i === 0); b.style.background = it.c;
+      b.addEventListener('click', () => {
+        state[key] = it; nameEl.textContent = it.name;
+        el.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-checked', s === b));
+        refresh();
+      });
+      el.appendChild(b);
+    });
+  }
+  swatchGroup($('fabrics'), FABRICS, 'fabric', $('fabricName'));
+  swatchGroup($('woods'), WOODS, 'wood', $('woodName'), 'wood');
+  $('engrave').addEventListener('input', e => { state.text = e.target.value.slice(0, 14); refresh(); });
+  $('fontSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    state.font = b.dataset.font;
+    $('fontSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b));
+    refresh();
+  }));
+  [['optHandles', 'handles'], ['optLining', 'lining'], ['optStitch', 'stitch']].forEach(([id, k]) => $(id).addEventListener('change', e => { state[k] = e.target.checked; refresh(); }));
+
+  function rows() {
+    return [
+      ['Toile', state.fabric.name],
+      ['Cadre', state.wood.name],
+      ['Texte brodé', state.text ? `« ${state.text} » · ${FONT_LABEL[state.font]}` : 'Aucun'],
+      ['Poignées en cuir', state.handles ? 'Oui' : 'Non'],
+      ['Doublure à fleurs', state.lining ? 'Oui' : 'Non'],
+      ['Surpiqûres contrastées', state.stitch ? 'Oui' : 'Non'],
+    ];
+  }
+  function refresh() {
+    hero.draw(); cfg.draw(); mdl.draw();
+    $('countOut').textContent = `${state.text.length} / 14`;
+    const opts = [state.handles && 'poignées cuir', state.lining && 'doublure à fleurs'].filter(Boolean);
+    $('summary').innerHTML = `<span class="chip">Toile <b>${state.fabric.name}</b></span><span class="chip">Bois <b>${state.wood.name}</b></span>` +
+      (state.text ? `<span class="chip">Texte <b>${state.text.replace(/[&<>]/g, '')}</b></span>` : '') +
+      (opts.length ? `<span class="chip">+ ${opts.join(', ')}</span>` : '');
+    $('spec').innerHTML = rows().map(([k, v]) => `<div><dt>${k}</dt><dd>${v.replace(/[<>]/g, '')}</dd></div>`).join('');
+    const desc = `La manne Foldly, toile ${state.fabric.name.toLowerCase()} et cadre ${state.wood.name.toLowerCase()}`;
+    $('heroSvg').setAttribute('aria-label', desc); $('cfgSvg').setAttribute('aria-label', desc); $('modalSvg').setAttribute('aria-label', desc);
+  }
+  refresh();
+
+  // ---------- modal ----------
+  const modal = $('modal'); let lastFocus = null;
+  const open = () => { lastFocus = document.activeElement; refresh(); setModalFold(0); modal.hidden = false; $('modalClose').focus(); document.body.style.overflow = 'hidden'; };
+  const close = () => { modal.hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); };
+  document.querySelectorAll('[data-open-model]').forEach(b => b.addEventListener('click', open));
+  $('modalClose').addEventListener('click', close);
+  $('modalEdit').addEventListener('click', () => { close(); document.getElementById('personnaliser').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  // ---------- LED field behind the hero (square dots over a soft image, slow smooth twinkle) ----------
+  const cv = $('led'), ctx = cv.getContext('2d');
+  const CELL = 12, RATE = 3.6;
+  const src = document.createElement('canvas'), sctx = src.getContext('2d', { willReadFrequently: true });
+  let cols = 0, rows_ = 0, noiseA = [], noiseB = [], data = null, k0 = -1;
+  function petal(c, x, y, len, wid, ang, c1, c2) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, len); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, 0);
+    c.bezierCurveTo(-wid, -len * 0.3, -wid * 0.7, -len * 0.85, 0, -len);
+    c.bezierCurveTo(wid * 0.7, -len * 0.85, wid, -len * 0.3, 0, 0); c.fill(); c.restore();
+  }
+  function paintSource() {
+    const W = cols, H = rows_;
+    sctx.clearRect(0, 0, W, H);
+    // soft glow behind the case
+    let g = sctx.createRadialGradient(W * 0.52, H * 0.45, 0, W * 0.52, H * 0.45, W * 0.42);
+    g.addColorStop(0, 'rgba(111,142,234,.75)'); g.addColorStop(.6, 'rgba(246,168,137,.55)'); g.addColorStop(1, 'rgba(246,168,137,0)');
+    sctx.fillStyle = g; sctx.fillRect(0, 0, W, H);
+    // flower, bottom-left
+    const fx = W * 0.1, fy = H * 0.86, R = W * 0.16;
+    sctx.strokeStyle = 'rgba(111,142,234,.95)'; sctx.lineWidth = Math.max(1, W / 90);
+    sctx.beginPath(); sctx.moveTo(fx, H); sctx.quadraticCurveTo(fx - R * 0.3, fy + R * 0.6, fx, fy); sctx.stroke();
+    for (let i = 0; i < 6; i++) petal(sctx, fx, fy, R, R * 0.55, i * Math.PI / 3 + 0.3, 'rgba(230,106,78,1)', 'rgba(255,236,228,.95)');
+    sctx.fillStyle = '#2A1F8F'; sctx.beginPath(); sctx.arc(fx, fy, R * 0.16, 0, 7); sctx.fill();
+    // small flower, top-right
+    const gx = W * 0.9, gy = H * 0.14, r2 = W * 0.08;
+    for (let i = 0; i < 8; i++) petal(sctx, gx, gy, r2, r2 * 0.5, i * Math.PI / 4, 'rgba(231,175,176,1)', 'rgba(111,142,234,.95)');
+    sctx.fillStyle = '#2A1F8F'; sctx.beginPath(); sctx.arc(gx, gy, r2 * 0.2, 0, 7); sctx.fill();
+    data = sctx.getImageData(0, 0, W, H).data;
+  }
+  const rnd = n => Array.from({ length: n }, () => [Math.random(), Math.random(), Math.random()]);
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    cols = Math.ceil(r.width / CELL); rows_ = Math.ceil(r.height / CELL);
+    src.width = cols; src.height = rows_;
+    noiseA = rnd(cols * rows_); noiseB = rnd(cols * rows_); k0 = -1;
+    paintSource(); render(performance.now());
+  }
+  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function render(now) {
+    if (!data) return;
+    const t = now / 1000, k = Math.floor(t * RATE), fr = t * RATE - k, e = fr * fr * (3 - 2 * fr);
+    if (k !== k0) { if (k0 !== -1) { noiseA = noiseB; noiseB = rnd(cols * rows_); } k0 = k; }
+    const dpr = cv.width / (cols * CELL || 1);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    // soft underlay (the blurred "photo")
+    ctx.save(); ctx.globalAlpha = 0.45; ctx.imageSmoothingEnabled = true; ctx.filter = 'blur(10px)';
+    ctx.drawImage(src, 0, 0, cols * CELL * dpr, rows_ * CELL * dpr); ctx.restore();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dot = 6, off = (CELL - dot) / 2;
+    for (let y = 0; y < rows_; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, p = i * 4, a = data[p + 3] / 255;
+      if (a < 0.03) continue;
+      const nA = noiseA[i], nB = noiseB[i];
+      const n0 = nA[0] + (nB[0] - nA[0]) * e, n1 = nA[1] + (nB[1] - nA[1]) * e, n2 = nA[2] + (nB[2] - nA[2]) * e;
+      const on = smooth(n0 - 0.12, n0 + 0.12, a * 0.95);
+      if (on < 0.02) continue;
+      const m = 0.3 + 0.45 * n1;
+      const r = data[p] / a, g = data[p + 1] / a, b = data[p + 2] / a;
+      ctx.fillStyle = `rgb(${r + (255 - r) * m | 0},${g + (255 - g) * m | 0},${b + (255 - b) * m | 0})`;
+      ctx.globalAlpha = on * Math.min(1, a * 2) * (0.7 + 0.3 * n2);
+      ctx.fillRect(x * CELL + off, y * CELL + off, dot, dot);
+    }
+    ctx.globalAlpha = 1;
+  }
+  let visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
+  const loop = now => { if (visible) render(now); requestAnimationFrame(loop); };
+  addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refresh());
+  resize();
+  if (!reduce) requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
